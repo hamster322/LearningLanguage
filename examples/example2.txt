@@ -1,0 +1,15 @@
+! Геометрические вычисления
+
+var side = 4.0;
+var exponent = 2.0;
+
+{{!-- Площадь квадрата: side^2 --}}
+var squarearea = #[side exponent pow];
+
+{{!-- Корень из площади --}}
+var root = #[squarearea sqrt];
+
+{{!-- Сумма стороны и корня --}}
+var total = #[side root +];
+
+var result = list( side, squarearea, root, total );

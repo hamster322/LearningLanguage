@@ -1,0 +1,1 @@
+python -m src.main --path /home/Hamak/PycharmProjects/PythonProject/LearningLanguage/examples/example1.txt

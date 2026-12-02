@@ -1,0 +1,19 @@
+! Конфигурация веб-сервера
+
+var port = 8080.0;
+var timeout = 30.0;
+var maxconn = 100.0;
+
+{{!--
+  Удвоение таймаута через сложение
+--}}
+
+var calctimeout = #[timeout timeout +];
+
+{{!--
+  Прибавляем запас соединений
+--}}
+
+var safeconn = #[maxconn 20.0 +];
+
+var result = list( #[port 1.0 +], calctimeout, safeconn );

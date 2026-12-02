@@ -1,0 +1,15 @@
+! Математические расчёты
+
+var base = 2.0;
+var exp = 3.0;
+
+{{!-- Возведение в степень --}}
+var test = #[base exp pow];
+
+{{!-- Квадратный корень --}}
+var root = #[test sqrt];
+
+{{!-- Сумма --}}
+var total = #[test root +];
+
+var result = list( base, exp, test, root, total );

@@ -1,0 +1,1 @@
+python -m src.main --path D://LearningLanguage/examples/example3.txt
