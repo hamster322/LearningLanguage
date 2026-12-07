@@ -16,4 +16,5 @@ var calctimeout = #[timeout timeout +];
 
 var safeconn = #[maxconn 20.0 +];
 
-var result = list( #[port 1.0 +], calctimeout, safeconn );
+list( #[port 1.0 +], calctimeout, safeconn )
+1.0

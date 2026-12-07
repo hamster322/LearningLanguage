@@ -30,49 +30,51 @@ def _normalize_token(item):
         return item
     return str(item)
 
-class _Builder(Transformer):
+class AstBuilder(Transformer):
     """Внутренний трансформатор lark в словари AST."""
 
     def start(self, items):
+        """Корневой узел программы."""
         return _program(items)
 
     def statement(self, items):
+        """Один оператор."""
         return items[0]
 
     def var_decl(self, items):
+        """Объявление переменной."""
         return _var(str(items[0]), items[1])
 
     def expression(self, items):
+        """Выражение."""
         return _expr(items[0])
 
     def expression_tokens(self, items):
+        """Токены выражения."""
         return [_normalize_token(item) for item in items]
 
     def value(self, items):
+        """Значение."""
         return items[0]
 
     def varref(self, items):
+        """Ссылка на переменную."""
         return _varref(str(items[0]))
 
-    def NUMBER(self, token):
-        return _number(token)
-
     def array(self, items):
+        """Массив."""
         return _array(items[0])
 
     def value_list(self, items):
+        """Список значений."""
         return items
 
-    def NAME(self, token):
+    def __default_token__(self, token):
+        """Обработка всех терминалов по умолчанию."""
+        if token.type == "NUMBER":
+            return _number(token)
         return str(token)
-
-    def OPERATOR(self, token):
-        return str(token)
-
-    def FUNCTION(self, token):
-        return str(token)
-
 
 def parse(tree):
     """Преобразует дерево lark в AST."""
-    return _Builder().transform(tree)
+    return AstBuilder().transform(tree)

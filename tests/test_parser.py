@@ -1,22 +1,29 @@
 from src.lexer import tokenize
 from src.parser import parse
 
+SAMPLE_NUMBER = 42.5
+NEGATIVE_NUMBER = -3.14
+TEN = 10.0
+TWENTY = 20.0
+VAR_NAME = "x"
+VAR_NAME_A = "a"
+
 class TestParser:
     def test_number(self):
         """Тест разбора числа."""
-        ast = parse(tokenize("var x = 42.5;"))
+        ast = parse(tokenize(f"var {VAR_NAME} = {SAMPLE_NUMBER};"))
         assert ast["type"] == "program"
         stmt = ast["statements"][0]
         assert stmt["type"] == "var"
-        assert stmt["name"] == "x"
+        assert stmt["name"] == VAR_NAME
         assert stmt["value"]["type"] == "number"
-        assert stmt["value"]["value"] == 42.5
+        assert stmt["value"]["value"] == SAMPLE_NUMBER
 
     def test_negative_number(self):
         """Тест разбора отрицательного числа."""
-        ast = parse(tokenize("var x = -3.14;"))
+        ast = parse(tokenize(f"var {VAR_NAME} = {NEGATIVE_NUMBER};"))
         stmt = ast["statements"][0]
-        assert stmt["value"]["value"] == -3.14
+        assert stmt["value"]["value"] == NEGATIVE_NUMBER
 
     def test_array(self):
         """Тест разбора массива."""
@@ -35,16 +42,16 @@ class TestParser:
 
     def test_array_with_vars(self):
         """Тест массива с переменными."""
-        text = "var a = 10.0;\nlist( a )"
+        text = f"var {VAR_NAME_A} = {TEN};\nlist( {VAR_NAME_A} )"
         ast = parse(tokenize(text))
         stmt = ast["statements"][1]
         assert stmt["type"] == "array"
         assert stmt["elements"][0]["type"] == "varref"
-        assert stmt["elements"][0]["name"] == "a"
+        assert stmt["elements"][0]["name"] == VAR_NAME_A
 
     def test_expression_add(self):
         """Тест выражения со сложением."""
-        ast = parse(tokenize("var x = #[1.0 2.0 +];"))
+        ast = parse(tokenize(f"var {VAR_NAME} = #[1.0 2.0 +];"))
         stmt = ast["statements"][0]
         assert stmt["value"]["type"] == "expr"
         tokens = stmt["value"]["tokens"]
@@ -56,30 +63,30 @@ class TestParser:
 
     def test_expression_pow(self):
         """Тест выражения с pow."""
-        ast = parse(tokenize("var x = #[2.0 3.0 pow];"))
+        ast = parse(tokenize(f"var {VAR_NAME} = #[2.0 3.0 pow];"))
         stmt = ast["statements"][0]
         tokens = stmt["value"]["tokens"]
         assert tokens[2] == "pow"
 
     def test_expression_sqrt(self):
         """Тест выражения с sqrt."""
-        ast = parse(tokenize("var x = #[16.0 sqrt];"))
+        ast = parse(tokenize(f"var {VAR_NAME} = #[16.0 sqrt];"))
         stmt = ast["statements"][0]
         tokens = stmt["value"]["tokens"]
         assert tokens[1] == "sqrt"
 
     def test_expression_with_var(self):
         """Тест выражения с переменной."""
-        ast = parse(tokenize("var x = #[a 1.0 +];"))
+        ast = parse(tokenize(f"var {VAR_NAME} = #[{VAR_NAME_A} 1.0 +];"))
         stmt = ast["statements"][0]
         tokens = stmt["value"]["tokens"]
-        assert tokens[0] == "a"
+        assert tokens[0] == VAR_NAME_A
         assert tokens[1]["type"] == "number"
         assert tokens[2] == "+"
 
     def test_multiple_statements(self):
         """Тест нескольких операторов."""
-        text = "var a = 10.0;\nvar b = 20.0;"
+        text = f"var a = {TEN};\nvar b = {TWENTY};"
         ast = parse(tokenize(text))
         assert len(ast["statements"]) == 2
         assert all(s["type"] == "var" for s in ast["statements"])
@@ -94,9 +101,9 @@ class TestParser:
 
     def test_varref(self):
         """Тест ссылки на переменную."""
-        text = "var a = 1.0;\nlist( a )"
+        text = f"var {VAR_NAME_A} = 1.0;\nlist( {VAR_NAME_A} )"
         ast = parse(tokenize(text))
         stmt = ast["statements"][1]
         elem = stmt["elements"][0]
         assert elem["type"] == "varref"
-        assert elem["name"] == "a"
+        assert elem["name"] == VAR_NAME_A
