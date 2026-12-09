@@ -14,6 +14,8 @@ ZERO = 0.0
 NEG_FOUR = -4.0
 EIGHT = 8.0
 TWENTY_FIVE = 25.0
+ONE = 1.0
+
 
 class TestEvaluator:
     def test_number(self):
@@ -31,11 +33,11 @@ class TestEvaluator:
         node = {
             "type": "array",
             "elements": [
-                {"type": "number", "value": 1.0},
-                {"type": "number", "value": 2.0},
+                {"type": "number", "value": ONE},
+                {"type": "number", "value": TWO},
             ],
         }
-        assert evaluate(node, {}) == [1.0, 2.0]
+        assert evaluate(node, {}) == [ONE, TWO]
 
     def test_empty_array(self):
         """Тест вычисления пустого массива."""

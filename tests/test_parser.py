@@ -7,6 +7,14 @@ TEN = 10.0
 TWENTY = 20.0
 VAR_NAME = "x"
 VAR_NAME_A = "a"
+ARRAY_SIZE = 3
+EMPTY_SIZE = 0
+NESTED_ARRAY_SIZE = 2
+STATEMENTS_COUNT = 2
+ONE = 1.0
+TWO = 2.0
+THREE = 3.0
+SIXTEEN = 16.0
 
 class TestParser:
     def test_number(self):
@@ -30,7 +38,7 @@ class TestParser:
         ast = parse(tokenize("list( 1.0, 2.0, 3.0 )"))
         stmt = ast["statements"][0]
         assert stmt["type"] == "array"
-        assert len(stmt["elements"]) == 3
+        assert len(stmt["elements"]) == ARRAY_SIZE
         assert all(e["type"] == "number" for e in stmt["elements"])
 
     def test_empty_array(self):
@@ -38,7 +46,7 @@ class TestParser:
         ast = parse(tokenize("list( )"))
         stmt = ast["statements"][0]
         assert stmt["type"] == "array"
-        assert len(stmt["elements"]) == 0
+        assert len(stmt["elements"]) == EMPTY_SIZE
 
     def test_array_with_vars(self):
         """Тест массива с переменными."""
@@ -51,33 +59,33 @@ class TestParser:
 
     def test_expression_add(self):
         """Тест выражения со сложением."""
-        ast = parse(tokenize(f"var {VAR_NAME} = #[1.0 2.0 +];"))
+        ast = parse(tokenize(f"var {VAR_NAME} = #[{ONE} {TWO} +];"))
         stmt = ast["statements"][0]
         assert stmt["value"]["type"] == "expr"
         tokens = stmt["value"]["tokens"]
         assert tokens[0]["type"] == "number"
-        assert tokens[0]["value"] == 1.0
+        assert tokens[0]["value"] == ONE
         assert tokens[1]["type"] == "number"
-        assert tokens[1]["value"] == 2.0
+        assert tokens[1]["value"] == TWO
         assert tokens[2] == "+"
 
     def test_expression_pow(self):
         """Тест выражения с pow."""
-        ast = parse(tokenize(f"var {VAR_NAME} = #[2.0 3.0 pow];"))
+        ast = parse(tokenize(f"var {VAR_NAME} = #[{TWO} {THREE} pow];"))
         stmt = ast["statements"][0]
         tokens = stmt["value"]["tokens"]
         assert tokens[2] == "pow"
 
     def test_expression_sqrt(self):
         """Тест выражения с sqrt."""
-        ast = parse(tokenize(f"var {VAR_NAME} = #[16.0 sqrt];"))
+        ast = parse(tokenize(f"var {VAR_NAME} = #[{SIXTEEN} sqrt];"))
         stmt = ast["statements"][0]
         tokens = stmt["value"]["tokens"]
         assert tokens[1] == "sqrt"
 
     def test_expression_with_var(self):
         """Тест выражения с переменной."""
-        ast = parse(tokenize(f"var {VAR_NAME} = #[{VAR_NAME_A} 1.0 +];"))
+        ast = parse(tokenize(f"var {VAR_NAME} = #[{VAR_NAME_A} {ONE} +];"))
         stmt = ast["statements"][0]
         tokens = stmt["value"]["tokens"]
         assert tokens[0] == VAR_NAME_A
@@ -88,7 +96,7 @@ class TestParser:
         """Тест нескольких операторов."""
         text = f"var a = {TEN};\nvar b = {TWENTY};"
         ast = parse(tokenize(text))
-        assert len(ast["statements"]) == 2
+        assert len(ast["statements"]) == STATEMENTS_COUNT
         assert all(s["type"] == "var" for s in ast["statements"])
 
     def test_nested_array(self):
@@ -97,11 +105,11 @@ class TestParser:
         stmt = ast["statements"][0]
         assert stmt["type"] == "array"
         assert stmt["elements"][1]["type"] == "array"
-        assert len(stmt["elements"][1]["elements"]) == 2
+        assert len(stmt["elements"][1]["elements"]) == NESTED_ARRAY_SIZE
 
     def test_varref(self):
         """Тест ссылки на переменную."""
-        text = f"var {VAR_NAME_A} = 1.0;\nlist( {VAR_NAME_A} )"
+        text = f"var {VAR_NAME_A} = {ONE};\nlist( {VAR_NAME_A} )"
         ast = parse(tokenize(text))
         stmt = ast["statements"][1]
         elem = stmt["elements"][0]

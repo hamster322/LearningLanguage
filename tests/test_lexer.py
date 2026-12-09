@@ -2,10 +2,12 @@ import pytest
 
 from src.lexer import tokenize
 
+ONE = 1.0
+
 class TestLexer:
     def test_number(self):
         """Тест разбора числа."""
-        tree = tokenize("var x = 42.0;")
+        tree = tokenize(f"var x = 42.0;")
         assert tree is not None
 
     def test_negative_number(self):
@@ -20,7 +22,7 @@ class TestLexer:
 
     def test_array(self):
         """Тест разбора массива."""
-        tree = tokenize("list( 1.0, 2.0, 3.0 )")
+        tree = tokenize(f"list( {ONE}, 2.0, 3.0 )")
         assert tree is not None
 
     def test_empty_array(self):
@@ -30,18 +32,18 @@ class TestLexer:
 
     def test_single_line_comment(self):
         """Тест однострочного комментария."""
-        tree = tokenize("! комментарий\nvar x = 1.0;")
+        tree = tokenize(f"! комментарий\nvar x = {ONE};")
         assert tree is not None
 
     def test_multi_line_comment(self):
         """Тест многострочного комментария."""
-        text = "{{!-- многострочный\nкомментарий --}}\nvar x = 1.0;"
+        text = f"{{{{-- многострочный\nкомментарий --}}}}\nvar x = {ONE};"
         tree = tokenize(text)
         assert tree is not None
 
     def test_expression_add(self):
         """Тест выражения со сложением."""
-        tree = tokenize("var x = #[1.0 2.0 +];")
+        tree = tokenize(f"var x = #[{ONE} 2.0 +];")
         assert tree is not None
 
     def test_expression_pow(self):
@@ -56,7 +58,7 @@ class TestLexer:
 
     def test_array_with_vars(self):
         """Тест массива с переменными."""
-        text = "var a = 1.0;\nlist( a )"
+        text = f"var a = {ONE};\nlist( a )"
         tree = tokenize(text)
         assert tree is not None
 
